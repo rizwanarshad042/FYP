@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "./AuthProvider";
-import { Badge, Loading } from "./ui";
+import { Loading } from "./ui";
 import { api } from "@/lib/api";
 
 const NAV = [
@@ -59,10 +59,10 @@ export default function AppShell({ children, admin = false }) {
   return (
     <div className="shell">
       <aside className="sidebar">
-        <div className="brand">
+        <Link className="brand" href={admin ? "/admin" : "/dashboard"} aria-label="StockSense dashboard">
           <div className="brand-mark">S</div>
           <div className="brand-name">StockSense</div>
-        </div>
+        </Link>
         <nav className="nav">
           {items.map((n, i) =>
             n.section ? (
@@ -87,7 +87,6 @@ export default function AppShell({ children, admin = false }) {
       <div className="main">
         <header className="topbar">
           <div style={{ fontWeight: 650 }}>{admin ? "StockSense Admin" : user.business_name}</div>
-          {!admin && <Badge tone={paid ? "primary" : ""}>{paid ? "Growth plan" : "Free plan"}</Badge>}
           <div className="spacer" />
           {!admin && (
             <Link href="/notifications" className="btn ghost" aria-label="Notifications">

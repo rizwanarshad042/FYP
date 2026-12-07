@@ -22,7 +22,7 @@ export default function Team() {
   return (
     <>
       <PageHead title="Store managers" subtitle="Managers can sell and manage stock only at their assigned store.">
-        <button className="btn primary" onClick={() => setInvite(true)} disabled={!stores.data?.length}>+ Invite manager</button>
+        <button className="btn primary" onClick={() => setInvite(true)} disabled={!stores.data?.length}>+ Add manager</button>
       </PageHead>
       {invited && (
         <div style={{ marginBottom: 16 }}>
@@ -38,7 +38,7 @@ export default function Team() {
       {users.error && <ErrorBox error={users.error} />}
       <div className="card">
         {users.loading && !users.data ? <Loading /> : users.data?.length <= 1 ? (
-          <Empty icon="👥" title="No managers yet">Invite a manager by email and assign them to a store.</Empty>
+          <Empty icon="👥" title="No managers yet">Add a manager by email and assign them to a store.</Empty>
         ) : (
           <table className="table">
             <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Assigned store</th><th>Status</th><th>Added</th><th></th></tr></thead>
@@ -87,7 +87,7 @@ function InviteModal({ stores, onClose, onDone }) {
     } catch (e2) { setErr(e2.message); }
   }
   return (
-    <Modal title="Invite store manager" onClose={onClose}>
+    <Modal title="Add store manager" onClose={onClose}>
       <form className="stack" onSubmit={save}>
         <Field label="Full name"><input className="input" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
         <Field label="Email"><input className="input" type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
@@ -97,7 +97,7 @@ function InviteModal({ stores, onClose, onDone }) {
           </select>
         </Field>
         {err && <div style={{ color: "var(--danger)" }}>{err}</div>}
-        <button className="btn primary">Send invitation</button>
+        <button className="btn primary">Add manager</button>
       </form>
     </Modal>
   );

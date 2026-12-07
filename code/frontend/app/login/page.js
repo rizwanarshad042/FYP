@@ -7,13 +7,6 @@ import { useAuth } from "@/components/AuthProvider";
 import AuthLayout from "@/components/AuthLayout";
 import { Alert, Field } from "@/components/ui";
 
-const DEMO = [
-  ["Owner (paid plan)", "owner@demo.pk", "Demo@1234"],
-  ["Store manager", "manager@demo.pk", "Demo@1234"],
-  ["Owner (free plan)", "free@demo.pk", "Demo@1234"],
-  ["System admin", "admin@stocksense.pk", "Admin@1234"],
-];
-
 export default function LoginPage() {
   const { login } = useAuth();
   const router = useRouter();
@@ -53,17 +46,6 @@ export default function LoginPage() {
       <p style={{ marginTop: 18 }} className="muted">
         New to StockSense? <Link href="/signup">Create a business account</Link>
       </p>
-      <div className="card" style={{ marginTop: 26 }}>
-        <div className="card-pad">
-          <div className="small muted" style={{ fontWeight: 600, marginBottom: 8 }}>DEMO ACCOUNTS</div>
-          {DEMO.map(([label, em, pw]) => (
-            <button key={em} type="button" className="btn ghost sm block" style={{ justifyContent: "space-between", marginBottom: 2 }}
-              onClick={() => { setEmail(em); setPassword(pw); }}>
-              <span>{label}</span><span className="muted">{em}</span>
-            </button>
-          ))}
-        </div>
-      </div>
     </AuthLayout>
   );
 }

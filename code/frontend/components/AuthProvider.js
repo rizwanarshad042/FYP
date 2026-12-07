@@ -49,7 +49,7 @@ export function AuthProvider({ children }) {
   const logout = useCallback(() => {
     setToken(null);
     setUser(null);
-    window.location.href = "/login";
+    window.location.href = "/";
   }, []);
 
   return (
