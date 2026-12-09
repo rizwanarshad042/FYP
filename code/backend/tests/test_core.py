@@ -3,8 +3,9 @@ import time
 
 from sqlalchemy import select
 
+from app.config import get_settings
 from app.database import SessionLocal
-from app.models import InventoryAdjustment, Role, Subscription, Tenant, User
+from app.models import InventoryAdjustment, Payment, Plan, Role, Subscription, Tenant, User
 from app.security import hash_password
 
 from .conftest import make_product, make_store, register, set_stock
@@ -174,3 +175,55 @@ def test_free_plan_gating_and_subscription(client, owner):
     assert client.post("/api/subscription/downgrade", headers=owner).status_code == 200
     assert client.get("/api/forecasts", headers=owner).status_code == 402
     assert any(x["id"] == s for x in client.get("/api/stores", headers=owner).json())  # data kept
+
+
+def test_admin_earnings_include_only_successful_payments(client):
+    admin_email = f"earnings-admin-{time.time_ns()}@stocksense.pk"
+    db = SessionLocal()
+    db.add(User(name="System Admin", email=admin_email, password_hash=hash_password("Admin@1234"),
+                role=Role.admin))
+    db.commit()
+    db.close()
+    admin = {"Authorization": "Bearer " + client.post("/api/auth/login", json={
+        "email": admin_email, "password": "Admin@1234"}).json()["token"]}
+
+    before = client.get("/api/admin/earnings", headers=admin)
+    assert before.status_code == 200
+    plan_price = get_settings().paid_plan_price
+
+    seeded_owner, _ = register(client, "Seeded Paid Business")
+    tenant_id = client.get("/api/auth/me", headers=seeded_owner).json()["tenant_id"]
+    db = SessionLocal()
+    current_subscription = db.scalar(select(Subscription).where(
+        Subscription.tenant_id == tenant_id, Subscription.end_date.is_(None)))
+    current_subscription.plan = Plan.paid
+    db.add(Payment(tenant_id=tenant_id, amount=plan_price, card_last4="4242", success=True,
+                   message="Demo payment approved"))
+    db.commit()
+    db.close()
+    seeded = client.get("/api/admin/earnings", headers=admin).json()
+    assert seeded["total_earnings"] == before.json()["total_earnings"] + plan_price
+    assert seeded["successful_payments"] == before.json()["successful_payments"] + 1
+    assert seeded["paying_businesses"] == before.json()["paying_businesses"] + 1
+    assert seeded["payments"][0]["business_name"] == "Seeded Paid Business"
+
+    owner, _ = register(client, "Earnings Test Business")
+    card = {"expiry": "12/30", "cvv": "123", "name_on_card": "Test Owner"}
+    declined = client.post("/api/subscription/upgrade", headers=owner, json={
+        **card, "card_number": "4000000000000002"})
+    assert declined.status_code == 402
+    after_decline = client.get("/api/admin/earnings", headers=admin).json()
+    assert after_decline["total_earnings"] == seeded["total_earnings"]
+    assert after_decline["successful_payments"] == seeded["successful_payments"]
+
+    upgraded = client.post("/api/subscription/upgrade", headers=owner, json={
+        **card, "card_number": "4242424242424242"})
+    assert upgraded.status_code == 200
+    earnings = client.get("/api/admin/earnings", headers=admin)
+    assert earnings.status_code == 200
+    result = earnings.json()
+    assert result["total_earnings"] == seeded["total_earnings"] + plan_price
+    assert result["successful_payments"] == seeded["successful_payments"] + 1
+    assert result["paying_businesses"] == seeded["paying_businesses"] + 1
+    assert result["payments"][0]["business_name"] == "Earnings Test Business"
+    assert client.get("/api/admin/earnings", headers=owner).status_code == 403

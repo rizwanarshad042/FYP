@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func, select
 
 from ..deps import Ctx, admin_only, current_plan
-from ..models import Role, Store, Tenant, TenantStatus, User
+from ..models import Payment, Role, Store, Tenant, TenantStatus, User
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -32,6 +32,30 @@ def stats(ctx: Ctx = Depends(admin_only)):
     suspended = ctx.db.scalar(select(func.count()).select_from(Tenant).where(Tenant.status == TenantStatus.suspended))
     paid = sum(1 for t in ctx.db.scalars(select(Tenant.id)) if current_plan(ctx.db, t).value == "paid")
     return {"tenants": total, "suspended": suspended, "paid": paid, "free": total - paid}
+
+
+@router.get("/earnings")
+def earnings(ctx: Ctx = Depends(admin_only)):
+    successful = Payment.success.is_(True)
+    total = ctx.db.scalar(select(func.coalesce(func.sum(Payment.amount), 0)).where(successful))
+    count = ctx.db.scalar(select(func.count(Payment.id)).where(successful))
+    businesses = ctx.db.scalar(select(func.count(func.distinct(Payment.tenant_id))).where(successful))
+    rows = ctx.db.execute(
+        select(Payment, Tenant.business_name)
+        .join(Tenant, Tenant.id == Payment.tenant_id)
+        .where(successful)
+        .order_by(Payment.created_at.desc(), Payment.id.desc())
+    ).all()
+    return {
+        "total_earnings": float(total),
+        "successful_payments": count,
+        "paying_businesses": businesses,
+        "payments": [
+            {"id": payment.id, "business_name": business_name, "amount": float(payment.amount),
+             "created_at": payment.created_at}
+            for payment, business_name in rows
+        ],
+    }
 
 
 def _set(ctx: Ctx, tenant_id: int, status: TenantStatus):

@@ -58,7 +58,7 @@ function StockTable() {
           <>
             <div className="table-wrap">
               <table className="table">
-                <thead><tr><th>Product</th><th>Size</th><th>Branch</th><th className="right">Price</th><th className="right">In stock</th><th className="right">Avg weekly demand</th><th className="right">Weeks of cover</th><th>Status</th><th></th></tr></thead>
+                <thead><tr><th>Product</th><th>Size</th><th>Branch</th><th className="right">Price</th><th className="right">In stock</th><th className="right">Avg weekly demand</th><th>Status</th><th></th></tr></thead>
                 <tbody>
                   {data.rows.map((r) => (
                     <tr key={`${r.store_id}-${r.variant_id}`}>
@@ -68,7 +68,6 @@ function StockTable() {
                       <td className="right num">{rs(r.price)}</td>
                       <td className="right num" style={{ fontWeight: 650 }}>{r.quantity}</td>
                       <td className="right num">{r.weekly_demand}</td>
-                      <td className="right num">{r.weeks_of_cover ?? "-"}</td>
                       <td><Badge>{r.status}</Badge></td>
                       <td className="right"><button className="btn sm" onClick={() => setAdjust(r)}>Adjust</button></td>
                     </tr>

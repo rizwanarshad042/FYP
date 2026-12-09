@@ -140,6 +140,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   letter-spacing: 0.04em; padding: 10px 12px; border-bottom: 1px solid var(--line); background: #fafcfb;
 }
 .table td { padding: 11px 12px; border-bottom: 1px solid #eef2f1; vertical-align: middle; }
+.table th.right, .table td.right { text-align: right; }
 .table tr:last-child td { border-bottom: 0; }
 .table tbody tr:hover { background: #fafcfb; }
 .table-wrap { overflow-x: auto; }

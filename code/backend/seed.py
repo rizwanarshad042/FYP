@@ -17,9 +17,11 @@ from datetime import date, datetime, timedelta
 import numpy as np
 from sqlalchemy import insert
 
+from app.config import get_settings
 from app.database import Base, SessionLocal, engine
 from app.models import (
-    Inventory, Plan, Product, ProductVariant, Role, Sale, SaleItem, SaleSource, Store, Subscription, Tenant, User,
+    Inventory, Payment, Plan, Product, ProductVariant, Role, Sale, SaleItem, SaleSource, Store, Subscription, Tenant,
+    User,
 )
 from app.security import hash_password
 
@@ -114,6 +116,8 @@ def seed_demo(db):
     db.add(Subscription(tenant_id=t.id, plan=Plan.free, start_date=TODAY - timedelta(weeks=WEEKS),
                         end_date=TODAY - timedelta(weeks=20)))
     db.add(Subscription(tenant_id=t.id, plan=Plan.paid, start_date=TODAY - timedelta(weeks=20)))
+    db.add(Payment(tenant_id=t.id, amount=get_settings().paid_plan_price, card_last4="4242", success=True,
+                   message="Demo payment approved"))
     stores = []
     for name, city, addr, f in STORES:
         s = Store(tenant_id=t.id, name=name, city=city, address=addr)

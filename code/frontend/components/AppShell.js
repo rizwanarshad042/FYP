@@ -53,7 +53,11 @@ export default function AppShell({ children, admin = false }) {
   const isOwner = user.role === "owner";
   const paid = user.plan === "paid";
   const items = admin
-    ? [{ section: "Administration" }, { href: "/admin", label: "Tenants", icon: "🏢" }]
+    ? [
+      { section: "Administration" },
+      { href: "/admin", label: "Tenants", icon: "🏢", exact: true },
+      { href: "/admin/earnings", label: "Earnings", icon: "💰" },
+    ]
     : NAV.filter((n) => !n.owner || isOwner);
 
   return (
@@ -68,7 +72,7 @@ export default function AppShell({ children, admin = false }) {
             n.section ? (
               <div key={i} className="nav-label">{n.section}</div>
             ) : (
-              <Link key={n.href} href={n.href} className={pathname === n.href || pathname.startsWith(n.href + "/") ? "active" : ""}>
+              <Link key={n.href} href={n.href} className={pathname === n.href || (!n.exact && pathname.startsWith(n.href + "/")) ? "active" : ""}>
                 <span className="nav-icon">{n.icon}</span>
                 {n.label}
                 {n.paid && !paid && <span className="lock">PRO</span>}

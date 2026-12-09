@@ -32,6 +32,12 @@ export function AuthProvider({ children }) {
     refresh();
   }, [refresh]);
 
+  const logout = useCallback(() => {
+    setToken(null);
+    setUser(null);
+    window.location.href = "/";
+  }, []);
+
   const login = useCallback(async (email, password) => {
     const res = await api("/api/auth/login", { method: "POST", body: { email, password } });
     setToken(res.token);
@@ -44,12 +50,6 @@ export function AuthProvider({ children }) {
     setToken(res.token);
     setUser(res.user);
     return res.user;
-  }, []);
-
-  const logout = useCallback(() => {
-    setToken(null);
-    setUser(null);
-    window.location.href = "/";
   }, []);
 
   return (
